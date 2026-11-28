@@ -1,0 +1,6 @@
+dependencies:
+  # M5Unified brings the CoreS3 up (AXP2101 PMIC, panel, backlight);
+  # M5GFX draws (M5Canvas sprite, fillArc, fillTriangle, text).
+  m5stack/m5gfx: "^0.2.32"
+  m5stack/m5unified: "^0.2.23"
+  idf: ">=5.5"

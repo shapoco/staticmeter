@@ -1,91 +1,91 @@
-# 簡易静電気メーター
+English | [日本語](README.ja.md)
 
-![基板の写真](./img/cover.jpg)
+# Electrostatic Level Meter
 
-## 概要
+![Photo of the board](./img/cover.jpg)
 
-簡易静電気メーターは、近づけた物体が帯びている静電気の極性と強さを正負それぞれ5段階のレベルで表示する、簡易式の測定器です。静電気の実験や教育に使用することができます。
+## Overview
 
-![各部の説明](./img/part_description.png)
+The Electrostatic Level Meter is a simple instrument that shows the polarity and strength of the static charge on a nearby object, on a scale of five levels each for positive and negative charge. It can be used for experiments with static electricity and for education.
 
-## 仕組み
+![Parts of the board](./img/part_description.png)
 
-MOS-FETのゲートをオープンにすると静電気に反応する性質を利用しています。
+## How It Works
 
-1. アンテナが帯電することで MOS-FET のゲートに電荷が流入し、ドレイン-ソース間に電流が流れます。
-2. 直列接続されたダイオードの順方向電圧降下により、帯電のレベルに応じてトランジスタがオンになり、LED が光ります。
+It relies on the fact that a MOSFET with an open (floating) gate responds to static electricity.
 
-## 購入
+1. When the antenna becomes charged, charge flows into the gate of the MOSFET, and current flows between its drain and source.
+2. Thanks to the forward voltage drops of the series-connected diodes, transistors turn on according to the charge level, lighting the LEDs.
 
-[BOOTH](https://shapoco.booth.pm/) にて販売予定です。
+## Purchase
 
-## rev.0.1 と rev.0.2 の違い
+~~Planned to be sold~~ (sold out) on [BOOTH](https://shapoco.booth.pm/).
 
-- 感度ボリューム (`RV1`) の回転方向が逆になっています。
-- アンテナ部分のシルクの印刷が異なります。
-- それ以外はほぼ同じです。
+## Differences Between rev.0.1 and rev.0.2
 
-## キット版の組み立て手順
+- The sensitivity trimmer (`RV1`) turns in the opposite direction.
+- The silkscreen on the antenna area is different.
+- Otherwise they are almost the same.
 
-キット版は表面実装部品のはんだ付けが必要です。部品の袋またはテープに記載された部品番号と、基板上のシルク (白い文字) を照らし合わせて、正しい位置にはんだ付けしてください。部品の背の低い順に実装すると作業しやすいと思います。
+## Assembling the Kit
 
-:warning: MOS-FET、トランジスタ、LED などは、異なる定数のものが混ざると区別がつかなくなりますので、1種類ずつ袋から出して実装してください。
+The kit requires soldering surface-mount parts. Match the part numbers written on the bags or tapes with the silkscreen (white text) on the board, and solder each part in the right place. Mounting the parts from the lowest to the tallest makes the work easier.
 
-1. 抵抗 (`R1-R21`)
-    - 向きの区別はありません。
-2. LED (`D11-20`)
-    - 見にくいですが、マーキングのある方がカソードです。
-3. ダイオード (`D1-10`)
-    - テープの穴の開いている側がカソードです。
-        - :warning: チップに刻印されている帯は非常に見にくく、一度テープから出すと極性が分からなくなります。テープから直接ピンセットでつまんでください。
-            
-            ![ダイオードの向き](./img/diode_tape.png)
+:warning: MOSFETs, transistors, LEDs and so on cannot be told apart once parts with different values get mixed up, so take them out of their bags and mount them one type at a time.
 
-4. MOS-FET (`Q1-2`)
-5. トランジスタ (`Q3-Q12`)
-6. CR2032ホルダ (裏面)
-    - 右側がプラスです。
-7. タクトスイッチ (`SW2`)
-    - 向きの区別はありません。
-8. 半固定抵抗 (`RV1-2`)
-    - 部品に105の刻印がある方がRV1、504の刻印がある方がRV2です。
-    - 刻印がある面を基板の上側にします。
-9. スライドスイッチ (`SW1`)
-    - 向きの区別はありません。
-10. スペーサー
-    - 基板の下部の穴にねじ止めしてください。
+1. Resistors (`R1-R21`)
+    - Not polarized.
+2. LEDs (`D11-20`)
+    - The marked side is the cathode, although the marking is hard to see.
+3. Diodes (`D1-10`)
+    - The side with the holes in the tape is the cathode.
+        - :warning: The band printed on the chip is very hard to see, and once a diode is out of the tape its polarity can no longer be told. Pick it up with tweezers directly from the tape.
 
-![実装手順](./img/part_layout.png)
+            ![Diode orientation](./img/diode_tape.png)
 
-表面実装部品のはんだ付けの方法は [こちらのサイト](https://www.kogadenshi.co.jp/%E5%8D%8A%E7%94%B0%E4%BB%98%E3%81%91%E3%83%86%E3%82%AF%E3%83%8B%E3%83%83%E3%82%AF/%E8%A1%A8%E9%9D%A2%E5%AE%9F%E8%A3%85%E9%83%A8%E5%93%81-smd-%E3%81%AE%E5%8D%8A%E7%94%B0%E4%BB%98%E3%81%91/) などが参考になると思います。
+4. MOSFETs (`Q1-2`)
+5. Transistors (`Q3-Q12`)
+6. CR2032 holder (back side)
+    - The right side is positive.
+7. Tactile switch (`SW2`)
+    - Not polarized.
+8. Trimmers (`RV1-2`)
+    - The one marked 105 is RV1, and the one marked 504 is RV2.
+    - Place the marked face toward the top of the board.
+9. Slide switch (`SW1`)
+    - Not polarized.
+10. Spacers
+    - Screw them into the holes at the bottom of the board.
 
-## 調整
+![Mounting order](./img/part_layout.png)
 
-初めて使う前に調整が必要です。
+For how to solder surface-mount parts, [this site (Japanese)](https://www.kogadenshi.co.jp/%E5%8D%8A%E7%94%B0%E4%BB%98%E3%81%91%E3%83%86%E3%82%AF%E3%83%8B%E3%83%83%E3%82%AF/%E8%A1%A8%E9%9D%A2%E5%AE%9F%E8%A3%85%E9%83%A8%E5%93%81-smd-%E3%81%AE%E5%8D%8A%E7%94%B0%E4%BB%98%E3%81%91/) and similar resources may help.
 
-1. 電源スイッチ (`SW1`) をオンにします。
-2. リセットスイッチ (`SW2`) を押したままにします。
-3. 感度ボリューム (`RV1`) を回して、レベルを最大にします。
-4. バランスボリューム (`RV2`) を回して正負のレベルのバランスを合わせます。
-5. 感度ボリューム (`RV1`) を回して、レベルを最小 (両方の LED が 1 つだけ点灯した状態) にします。
-6. リセットスイッチ (`SW2`) を離します。
+## Adjustment
 
-## 使用方法
+Adjust the meter before using it for the first time.
 
-1. 電源スイッチ (`SW1`) をオンにして使用します。
-2. リセットスイッチ (`SW2`) を押してレベルをリセットします。
-    - このとき、基板上の部品や配線に手が触れないようにしてください。触れたままだと正しくリセットされないことがあります。
-3. アンテナ (基板の上部) に帯電した物体を近づけると、帯電のレベルが LED に表示されます。赤色の LED はプラスの帯電、青色の LED はマイナスの帯電を示します。
+1. Turn on the power switch (`SW1`).
+2. Hold down the reset switch (`SW2`).
+3. Turn the sensitivity trimmer (`RV1`) to bring the level to maximum.
+4. Turn the balance trimmer (`RV2`) to balance the positive and negative levels.
+5. Turn the sensitivity trimmer (`RV1`) to bring the level to minimum (only one LED lit on each side).
+6. Release the reset switch (`SW2`).
 
-## 使用上の注意
+## Usage
 
-- :warning: 帯電した物体をアンテナに直接当てないでください。MOS-FET が壊れる可能性がります。
-- :warning: 自分自身の体が帯電しているときは本機に触れないでください。MOS-FET が壊れる可能性がります。
-- :warning: 使用しないときは電源を切ってください。LED が電力を消費し続けるため、常設はできません。
+1. Turn on the power switch (`SW1`).
+2. Press the reset switch (`SW2`) to reset the level.
+    - Keep your hands off the parts and traces on the board while doing this. If you touch them, the level may not reset correctly.
+3. Bring a charged object close to the antenna (the top of the board), and the LEDs show the charge level. Red LEDs indicate positive charge, and blue LEDs indicate negative charge.
 
-## 参考資料
+## Precautions
 
-- [回路図 (PDF)](./schematic.pdf)
-- [PCBレイアウト](./img/layout.png)
+- :warning: Do not touch the antenna directly with a charged object. The MOSFETs may be damaged.
+- :warning: Do not touch the meter while your own body is charged. The MOSFETs may be damaged.
+- :warning: Turn off the power when not in use. The LEDs keep drawing current, so the meter cannot be left on permanently.
 
-----
+## References
+
+- [Schematic](https://kicanvas.org/?github=https://github.com/shapoco/staticmeter/blob/main/rev3/kicad/StaticElectricityLevelMeter.kicad_sch)
+- [PCB layout](./img/layout.png)

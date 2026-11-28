@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "SELM_Lib")(type "KiCad")(uri "${KIPRJMOD}/SELM_Lib.kicad_sym")(options "")(descr ""))
+)

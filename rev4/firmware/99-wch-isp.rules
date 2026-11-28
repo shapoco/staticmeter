@@ -1,0 +1,4 @@
+# WCH ISP bootloader (CH55x / CH32) and the rev.4 meter's CDC port
+SUBSYSTEM=="usb", ATTR{idVendor}=="4348", ATTR{idProduct}=="55e0", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTR{idVendor}=="1a86", ATTR{idProduct}=="5722", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="tty",  ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="5722", MODE="0666", TAG+="uaccess"
