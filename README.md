@@ -6,3 +6,10 @@ A simple instrument that shows the polarity and strength of the static charge on
 
 - [rev3](rev3/): Initial version
 - [rev4](rev4/): More levels, USB support
+
+## How It Works
+
+It relies on the fact that a MOSFET with an open (floating) gate responds to static electricity.
+
+1. When the antenna becomes charged, charge flows into the gate of the MOSFET, and current flows between its drain and source.
+2. Thanks to the forward voltage drops of the series-connected diodes, transistors turn on according to the charge level, lighting the LEDs.

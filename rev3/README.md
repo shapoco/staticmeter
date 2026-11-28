@@ -10,13 +10,6 @@ The Electrostatic Level Meter is a simple instrument that shows the polarity and
 
 ![Parts of the board](./img/part_description.png)
 
-## How It Works
-
-It relies on the fact that a MOSFET with an open (floating) gate responds to static electricity.
-
-1. When the antenna becomes charged, charge flows into the gate of the MOSFET, and current flows between its drain and source.
-2. Thanks to the forward voltage drops of the series-connected diodes, transistors turn on according to the charge level, lighting the LEDs.
-
 ## Purchase
 
 ~~Planned to be sold~~ (sold out) on [BOOTH](https://shapoco.booth.pm/).
