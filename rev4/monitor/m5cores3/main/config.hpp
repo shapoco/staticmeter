@@ -8,9 +8,9 @@ namespace cfg {
 
 // ---------------------------------------------------------------------------
 // Wiring: CoreS3 Port A (Grove) <-> meter J1/J2
-//   G2 <- TXOUT (pin 2)    G1 -> RXIN (pin 1)    GND - GND (pin 4)
-constexpr int UART_RX_GPIO = 2;
-constexpr int UART_TX_GPIO = 1;
+//   G1 <- TXOUT (pin 1)    G2 -> RXIN (pin 2)    GND - GND (pin 4)
+constexpr int UART_RX_GPIO = 1;
+constexpr int UART_TX_GPIO = 2;
 constexpr int UART_BAUD = 115200;
 
 // ---------------------------------------------------------------------------

@@ -25,11 +25,11 @@ rev4/monitor/
 
 | rev.4 基板 J1/J2 | CoreS3 Port A (Grove) | 方向 |
 |---|---|---|
-| pin 1 RXIN | G1 | CoreS3 → 基板（コマンド） |
-| pin 2 TXOUT | G2 | 基板 → CoreS3（CSV） |
+| pin 1 TXOUT | G1 | 基板 → CoreS3（CSV） |
+| pin 2 RXIN | G2 | CoreS3 → 基板（コマンド） |
 | pin 4 GND | GND | |
 
-G2 は内部プルアップを有効にしています。TXOUT は基板上の分圧で約 3.4 V に落ちた 5 V 系信号です。
+G1 は内部プルアップを有効にしています。TXOUT は基板上の分圧で約 3.4 V に落ちた 5 V 系信号です。
 RXIN は CH552E の P1.6 に直結で、プルアップはありません（R41 未実装）。CoreS3 の 3.3 V 出力で
 直接駆動できます（CH552 の VIH は 5 V 動作時 2.4 V min）。
 基板の MCU は USB 給電時のみ動くので、基板側にも USB を挿してください
@@ -87,7 +87,7 @@ usbipd attach --wsl --busid <BUSID>
 ok bias=-5309 N=22.5 P=5.1 | rx 31 lines/s | 32.4 fps, draw 6600 us, bus wait 5850 us
 ```
 
-`rx` が 31 前後なら `interval 32` が効いています。10 前後のままなら RXIN（G1）の配線を確認してください。
+`rx` が 31 前後なら `interval 32` が効いています。10 前後のままなら RXIN（G2）の配線を確認してください。
 画面はフレームごとに最新の 1 行を表示するので、送信がフレームレートより速くても問題ありません。
 
 ## 描画の仕組みと性能

@@ -1,8 +1,8 @@
 // UART monitor for the rev.4 Electrostatic Level Meter on an M5Stack CoreS3.
 //
 // A reader task collects "<bias>, <P>, <N>" lines from the meter's TXOUT on
-// G2 and keeps the latest sample; the main loop shows it on the meter. The
-// meter's report interval is set over G1 ("interval <ms>") to match the
+// G1 and keeps the latest sample; the main loop shows it on the meter. The
+// meter's report interval is set over G2 ("interval <ms>") to match the
 // frame rate.
 
 #include <M5Unified.h>
