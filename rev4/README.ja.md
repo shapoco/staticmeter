@@ -8,6 +8,8 @@
 
 rev4 ではマイコン (CH552E) を搭載し、測定値を USB (仮想 COM ポート) と UART で PC やマイコンボードに出力できます。
 
+[![](img/video_thumb.jpg)](https://x.com/shapoco/status/2128480749288559022)
+
 ## 購入
 
 [BOOTH](https://shapoco.booth.pm/) にて販売準備中です。

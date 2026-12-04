@@ -17,6 +17,7 @@ fp-info-cache
 production/
 \#auto_saved_files\#
 *.lck
+.vscode/
 
 # Netlist files (exported from Eeschema)
 *.net

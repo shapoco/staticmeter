@@ -8,6 +8,8 @@ The Electrostatic Level Meter is a simple instrument that shows the polarity and
 
 rev4 adds a microcontroller (CH552E) that outputs the readings to a PC or a microcontroller board over USB (virtual COM port) and UART.
 
+[![](img/video_thumb.jpg)](https://x.com/shapoco/status/2128480749288559022)
+
 ## Purchase
 
 In preparation for sale on [BOOTH](https://shapoco.booth.pm/).
