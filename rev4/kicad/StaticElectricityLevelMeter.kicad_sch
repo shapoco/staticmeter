@@ -6241,6 +6241,17 @@
 		)
 		(uuid "343a619d-4c65-44fa-b2af-8bbb6a20c710")
 	)
+	(text "Load for keeping the\nMCU in shutdown state\nduring battery operation"
+		(exclude_from_sim no)
+		(at 51.816 85.09 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3fb38a58-0324-44e5-951c-d6fc44ec34c9")
+	)
 	(text "VBUS"
 		(exclude_from_sim no)
 		(at 25.4 33.02 0)
@@ -6431,6 +6442,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "5010b03a-dc71-46e5-99a0-e7d48e629fb6")
+	)
+	(junction
+		(at 58.42 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "50912a90-3f2d-4cfa-98f7-c191d46b9964")
 	)
 	(junction
 		(at 93.98 48.26)
@@ -6759,6 +6776,16 @@
 			(type default)
 		)
 		(uuid "01a1bb63-0a24-4737-bde4-3e19e2be238a")
+	)
+	(wire
+		(pts
+			(xy 53.34 81.28) (xy 58.42 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "03f79c8b-a74c-4d37-8fd6-aa014f278042")
 	)
 	(wire
 		(pts
@@ -7352,7 +7379,7 @@
 	)
 	(wire
 		(pts
-			(xy 27.94 81.28) (xy 35.56 81.28)
+			(xy 19.05 78.74) (xy 26.67 78.74)
 		)
 		(stroke
 			(width 0)
@@ -8012,7 +8039,7 @@
 	)
 	(wire
 		(pts
-			(xy 27.94 78.74) (xy 35.56 78.74)
+			(xy 19.05 76.2) (xy 26.67 76.2)
 		)
 		(stroke
 			(width 0)
@@ -8392,7 +8419,7 @@
 	)
 	(wire
 		(pts
-			(xy 27.94 76.2) (xy 35.56 76.2)
+			(xy 19.05 73.66) (xy 26.67 73.66)
 		)
 		(stroke
 			(width 0)
@@ -9142,7 +9169,7 @@
 	)
 	(wire
 		(pts
-			(xy 27.94 73.66) (xy 35.56 73.66)
+			(xy 19.05 71.12) (xy 26.67 71.12)
 		)
 		(stroke
 			(width 0)
@@ -9792,6 +9819,16 @@
 	)
 	(wire
 		(pts
+			(xy 53.34 87.63) (xy 53.34 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dce25d26-5435-40cd-b1ff-991cd8f350e9")
+	)
+	(wire
+		(pts
 			(xy 93.98 81.28) (xy 93.98 83.82)
 		)
 		(stroke
@@ -10162,6 +10199,16 @@
 	)
 	(wire
 		(pts
+			(xy 53.34 82.55) (xy 53.34 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f69cd8dc-7206-4627-a898-24ab31a84510")
+	)
+	(wire
+		(pts
 			(xy 96.52 162.56) (xy 99.06 162.56)
 		)
 		(stroke
@@ -10381,7 +10428,7 @@
 		(uuid "7382e3db-f14a-4f39-897f-dd88575c46ff")
 	)
 	(label "Earth"
-		(at 27.94 78.74 0)
+		(at 19.05 76.2 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -10411,7 +10458,7 @@
 		(uuid "93bd46c5-6b59-4bd7-94fe-605efa74b2be")
 	)
 	(label "GND"
-		(at 27.94 81.28 0)
+		(at 19.05 78.74 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -10421,7 +10468,7 @@
 		(uuid "b75a9035-5e0e-48ad-b7ea-3c4dbbae81de")
 	)
 	(label "VCC"
-		(at 27.94 76.2 0)
+		(at 19.05 73.66 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -10471,7 +10518,7 @@
 		(uuid "cd4f2a5b-d17e-4f6b-a645-6c5e6df36314")
 	)
 	(label "VBUS"
-		(at 27.94 73.66 0)
+		(at 19.05 71.12 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -17462,7 +17509,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 35.56 81.28 270)
+		(at 26.67 78.74 270)
 		(mirror x)
 		(unit 1)
 		(body_style 1)
@@ -17473,7 +17520,7 @@
 		(dnp no)
 		(uuid "50674f94-8724-4ef1-9487-d8e1f6e8e169")
 		(property "Reference" "#FLG05"
-			(at 37.465 81.28 0)
+			(at 28.575 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17484,7 +17531,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 39.37 81.2799 90)
+			(at 30.48 78.7399 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17495,7 +17542,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 81.28 0)
+			(at 26.67 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17506,7 +17553,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 81.28 0)
+			(at 26.67 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17517,7 +17564,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 35.56 81.28 0)
+			(at 26.67 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19768,6 +19815,108 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R_Small")
+		(at 53.34 85.09 0)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6867d773-302f-439b-b0e7-5cd0294f656f")
+		(property "Reference" "R43"
+			(at 53.34 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 53.34 79.502 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 53.34 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small symbol"
+			(at 53.34 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C25744"
+			(at 53.34 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 53.34 85.09 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "86d8dddf-3a06-4237-8c27-d5743140f0b7")
+		)
+		(pin "1"
+			(uuid "bcdefdae-286e-4c93-86ad-9a1587c65163")
+		)
+		(instances
+			(project "StaticElectricityLevelMeter"
+				(path "/e6d4a3df-c68a-4824-b680-9aa9991e0776"
+					(reference "R43")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C_Small")
 		(at 99.06 78.74 0)
 		(mirror y)
@@ -20241,7 +20390,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 35.56 76.2 270)
+		(at 26.67 73.66 270)
 		(mirror x)
 		(unit 1)
 		(body_style 1)
@@ -20252,7 +20401,7 @@
 		(dnp no)
 		(uuid "70acc5d8-b1c9-4534-9586-d3d57b922917")
 		(property "Reference" "#FLG02"
-			(at 37.465 76.2 0)
+			(at 28.575 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20263,7 +20412,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 39.37 76.1999 90)
+			(at 30.48 73.6599 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20274,7 +20423,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 76.2 0)
+			(at 26.67 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20285,7 +20434,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 76.2 0)
+			(at 26.67 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20296,7 +20445,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 35.56 76.2 0)
+			(at 26.67 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22343,7 +22492,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 35.56 73.66 270)
+		(at 26.67 71.12 270)
 		(mirror x)
 		(unit 1)
 		(body_style 1)
@@ -22354,7 +22503,7 @@
 		(dnp no)
 		(uuid "8ae4369e-d2fe-4fab-b066-b9fee8e57907")
 		(property "Reference" "#FLG01"
-			(at 37.465 73.66 0)
+			(at 28.575 71.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22365,7 +22514,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 39.37 73.6599 90)
+			(at 30.48 71.1199 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22376,7 +22525,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 73.66 0)
+			(at 26.67 71.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22387,7 +22536,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 73.66 0)
+			(at 26.67 71.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22398,7 +22547,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 35.56 73.66 0)
+			(at 26.67 71.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22694,7 +22843,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 35.56 78.74 270)
+		(at 26.67 76.2 270)
 		(mirror x)
 		(unit 1)
 		(body_style 1)
@@ -22705,7 +22854,7 @@
 		(dnp no)
 		(uuid "8dc3c3a3-d19d-4677-9140-7db0001b2dff")
 		(property "Reference" "#FLG04"
-			(at 37.465 78.74 0)
+			(at 28.575 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22716,7 +22865,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 39.37 78.7399 90)
+			(at 30.48 76.1999 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22727,7 +22876,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 78.74 0)
+			(at 26.67 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22738,7 +22887,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 78.74 0)
+			(at 26.67 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22749,7 +22898,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 35.56 78.74 0)
+			(at 26.67 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26196,6 +26345,83 @@
 			(project "StaticElectricityLevelMeter"
 				(path "/e6d4a3df-c68a-4824-b680-9aa9991e0776"
 					(reference "TP7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 53.34 88.9 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bc6df954-3dde-4e15-9079-200e6d9fda90")
+		(property "Reference" "#PWR018"
+			(at 53.34 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 53.34 92.964 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 53.34 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 53.34 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6f1db674-1ebf-4ed0-8e87-de8df72dfd62")
+		)
+		(instances
+			(project "StaticElectricityLevelMeter"
+				(path "/e6d4a3df-c68a-4824-b680-9aa9991e0776"
+					(reference "#PWR018")
 					(unit 1)
 				)
 			)
