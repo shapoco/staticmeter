@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KJ53WNQ22G"></script>
+<script>
+  var remoteHost = window.location.hostname;
+  if (remoteHost == "localhost") {
+    console.log(`Google Analytics disabled on: '${remoteHost}'`);
+  }
+  else {
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-KJ53WNQ22G');
+  }
+</script>
+
+<title>Static Meter Monitor</title>
+<link rel="stylesheet" href="../../style.css">
+<style>
+/* Fill the viewport exactly: header on top, the meter in the rest.
+   100% is the fallback for browsers (and in-app WebViews) without dvh. */
+html, body { height: 100%; }
+@supports (height: 100dvh) {
+  body { height: 100dvh; }
+}
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+header { flex: 0 0 auto; }
+
+.conn-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.conn-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex: 0 0 auto;
+}
+.conn-dot.connected { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.conn-dot.busy { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); animation: conn-pulse 1s ease-in-out infinite; }
+@keyframes conn-pulse { 50% { opacity: 0.3; } }
+@media (max-width: 400px) {
+  #conn-label { display: none; }
+}
+
+#notice {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 6px 16px;
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+  background: rgba(248, 81, 73, 0.15);
+  border-bottom: 1px solid rgba(248, 81, 73, 0.4);
+}
+#notice[hidden] { display: none; }
+
+/* The meter keeps its 4:3 shape and is scaled to fit this area (see fitCanvas). */
+#meter-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 12px;
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+#meter {
+  display: block;
+  background: #000;
+  border-radius: var(--radius);
+  touch-action: manipulation;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Static Meter Monitor</h1>
+  <div class="header-controls">
+    <div class="conn-status">
+      <span id="conn-dot" class="conn-dot"></span>
+      <span id="conn-label">Disconnected</span>
+    </div>
+    <button id="btn-connect" class="primary">Connect</button>
+  </div>
+</header>
+<p id="notice" hidden></p>
+<main id="meter-area">
+  <canvas id="meter"></canvas>
+</main>
+
+<script type="module">
+'use strict';
+
+// ===========================================================================
+// Web counterpart of rev4/monitor/m5cores3: receives "<bias>, <P>, <N>" lines
+// from the rev.4 board over USB CDC (WebSerial, or WebUSB through
+// web-serial-polyfill where WebSerial is missing, e.g. Chrome for Android)
+// and shows them on the same analog meter.
+// ===========================================================================
+
+const POLYFILL_URL = 'https://cdn.jsdelivr.net/npm/web-serial-polyfill@1.0.15';
+
+// USB IDs of the rev.4 firmware (rev4/firmware/src/usb_cdc.c).
+const USB_VID = 0x1A86;
+const USB_PID = 0x5722;
+const BAUD = 115200;   // never 1200: that is the bootloader "touch"
+
+// Data format (same as m5cores3/main/config.hpp).
+const BIAS_FULL = 65536;
+const FIXED_ONE = 256;
+// Report interval requested from the board. Same as the CoreS3 monitor so
+// both can be connected at once without fighting over it.
+const REQUEST_INTERVAL_MS = 32;
+const SIGNAL_TIMEOUT_MS = 1000;
+const RECONNECT_POLL_MS = 1000;
+
+// Meter geometry, in the 320x240 coordinates of the CoreS3 screen.
+const W = 320, H = 240;
+const METER_SWEEP_DEG = 55;
+const CX = W / 2, CY = H - 5;
+const R_SCALE = Math.floor(H * 3 / 4) + 1;   // 181
+
+// Colours of the CoreS3 version (RGB565 values converted).
+const COL_BG = '#000000';
+const COL_SCALE = '#d6d3d6';    // TFT_LIGHTGREY
+const COL_TICK = '#ffffff';
+const COL_NEEDLE = '#ffffff';
+const COL_HUB = '#7b7d7b';      // TFT_DARKGREY
+const COL_NEG = '#5acfff';      // 0x5E7F: negative charge, left
+const COL_POS = '#ff0000';      // 0xF800: positive charge, right
+const COL_TEXT = '#ffffff';
+const COL_DIM = '#7b7d7b';
+const COL_ALERT = '#ff0000';
+const FONT_MONO = "'Cascadia Code', Consolas, Menlo, 'DejaVu Sans Mono', 'Roboto Mono', monospace";
+
+const DEG2RAD = Math.PI / 180;
+
+// ---------------------------------------------------------------------------
+// UI elements
+
+const elDot = document.getElementById('conn-dot');
+const elLabel = document.getElementById('conn-label');
+const elNotice = document.getElementById('notice');
+const btnConnect = document.getElementById('btn-connect');
+const area = document.getElementById('meter-area');
+const canvas = document.getElementById('meter');
+const ctx = canvas.getContext('2d');
+
+function showNotice(text) {
+  elNotice.textContent = text || '';
+  elNotice.hidden = !text;
+}
+
+// 'idle' | 'connecting' | 'connected' | 'reconnecting'
+let connState = 'idle';
+
+function setConnState(s) {
+  connState = s;
+  elDot.className = 'conn-dot' + (s === 'connected' ? ' connected' : (s === 'idle' ? '' : ' busy'));
+  elLabel.textContent = {
+    idle: 'Disconnected',
+    connecting: 'Connecting…',
+    connected: 'Connected',
+    reconnecting: 'Reconnecting…',
+  }[s];
+  btnConnect.textContent = (s === 'idle') ? 'Connect' : 'Disconnect';
+  btnConnect.classList.toggle('primary', s === 'idle');
+  btnConnect.disabled = (s === 'connecting');
+}
+
+// ---------------------------------------------------------------------------
+// Line parser (port of m5cores3/main/line_parser.cpp). Bytes before the first
+// line terminator are discarded so that a stream joined mid-line
+// resynchronises on its own.
+
+const MAX_LINE = 31;
+const LINE_RE = /^\s*(-?\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*$/;
+
+class LineParser {
+  constructor() { this.reset(); }
+  reset() { this.buf = ''; this.synced = false; }
+
+  // Feeds decoded text; calls onSample({bias, p, n}) for each valid line.
+  feed(text, onSample) {
+    for (const c of text) {
+      if (c === '\n' || c === '\r') {
+        if (this.synced && this.buf.length > 0) {
+          const s = LineParser.parse(this.buf);
+          if (s) onSample(s);
+        }
+        this.synced = true;
+        this.buf = '';
+      } else if (this.synced) {
+        if (this.buf.length >= MAX_LINE) {
+          this.synced = false;
+          this.buf = '';
+        } else {
+          this.buf += c;
+        }
+      }
+    }
+  }
+
+  static parse(line) {
+    const m = LINE_RE.exec(line);
+    if (!m) return null;
+    const bias = parseInt(m[1], 10), p = parseInt(m[2], 10), n = parseInt(m[3], 10);
+    if (bias < -BIAS_FULL || bias > BIAS_FULL) return null;
+    if (p > 255 * 256 || n > 255 * 256) return null;
+    return { bias, p, n };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Received data
+
+const latest = {
+  sample: { bias: 0, p: 0, n: 0 },
+  time: 0,        // performance.now() of the last valid line, 0 = none
+  lines: 0,       // valid lines received so far
+};
+
+function hasSignal(now) {
+  return connState === 'connected' && latest.time !== 0 && (now - latest.time) < SIGNAL_TIMEOUT_MS;
+}
+
+function onSample(s) {
+  const now = performance.now();
+  // The board has (re)appeared: it may have been reset to its default
+  // interval, so ask for ours.
+  if (latest.time === 0 || now - latest.time >= SIGNAL_TIMEOUT_MS) requestInterval();
+  latest.sample = s;
+  latest.time = now;
+  latest.lines++;
+}
+
+// Once a second: if the line rate is off by more than a quarter, ask again
+// (as the CoreS3 monitor does).
+let rateLastTime = performance.now();
+let rateLastLines = 0;
+setInterval(() => {
+  const now = performance.now();
+  const rate = (latest.lines - rateLastLines) * 1000 / (now - rateLastTime);
+  const expected = 1000 / REQUEST_INTERVAL_MS;
+  if (hasSignal(now) && (rate < expected * 0.75 || rate > expected * 1.25)) requestInterval();
+  rateLastTime = now;
+  rateLastLines = latest.lines;
+}, 1000);
+
+// ---------------------------------------------------------------------------
+// Serial connection
+
+let serialApi = null;     // navigator.serial or the polyfill's serial
+let port = null;
+let reader = null;
+let portInfo = null;      // { usbVendorId, usbProductId } of the last port
+let wantConnected = false;
+let reconnectTimer = null;
+const parser = new LineParser();
+
+async function getSerialApi() {
+  if ('serial' in navigator) return navigator.serial;
+  const m = await import(POLYFILL_URL);
+  return m.serial;
+}
+
+async function openPort(p) {
+  await p.open({ baudRate: BAUD });
+  port = p;
+  try { portInfo = p.getInfo(); } catch (_) {}
+  parser.reset();
+  latest.time = 0;
+  setConnState('connected');
+  showNotice('');
+  readLoop(p);
+}
+
+async function readLoop(p) {
+  const decoder = new TextDecoder();
+  let lost = false;
+  try {
+    reader = p.readable.getReader();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      parser.feed(decoder.decode(value, { stream: true }), onSample);
+    }
+  } catch (e) {
+    console.warn('Read error:', e);
+  } finally {
+    try { reader.releaseLock(); } catch (_) {}
+    reader = null;
+  }
+  // The loop ended without us asking: the board was unplugged.
+  if (wantConnected && port === p) {
+    lost = true;
+    port = null;
+    p.close().catch(() => {});   // do not wait: closing a vanished port may hang
+  }
+  if (lost) startReconnect();
+}
+
+async function requestInterval() {
+  if (!port || !port.writable) return;
+  let writer;
+  try {
+    writer = port.writable.getWriter();
+    await writer.write(new TextEncoder().encode(`interval ${REQUEST_INTERVAL_MS}\r\n`));
+  } catch (e) {
+    console.warn('Write error:', e);
+  } finally {
+    try { writer && writer.releaseLock(); } catch (_) {}
+  }
+}
+
+async function connect() {
+  setConnState('connecting');
+  showNotice('');
+  try {
+    serialApi = await getSerialApi();
+    const p = await serialApi.requestPort({ filters: [{ usbVendorId: USB_VID, usbProductId: USB_PID }] });
+    wantConnected = true;
+    await openPort(p);
+  } catch (e) {
+    wantConnected = false;
+    setConnState('idle');
+    if (e && e.name === 'NotFoundError') return;   // the chooser was cancelled
+    console.error(e);
+    showNotice(`Could not connect: ${e && e.message ? e.message : e}`);
+  }
+}
+
+async function disconnect() {
+  wantConnected = false;
+  stopReconnect();
+  const p = port;
+  port = null;
+  try { if (reader) await reader.cancel(); } catch (_) {}
+  try { if (p) await p.close(); } catch (_) {}
+  latest.time = 0;
+  setConnState('idle');
+}
+
+// After an unplug, look for the same board among the granted ports until it
+// comes back or the user gives up (Disconnect).
+function startReconnect() {
+  setConnState('reconnecting');
+  stopReconnect();
+  reconnectTimer = setInterval(tryReconnect, RECONNECT_POLL_MS);
+}
+
+function stopReconnect() {
+  if (reconnectTimer !== null) clearInterval(reconnectTimer);
+  reconnectTimer = null;
+}
+
+let reconnectBusy = false;
+async function tryReconnect() {
+  if (reconnectBusy || !wantConnected || port) return;
+  reconnectBusy = true;
+  try {
+    const ports = await serialApi.getPorts();
+    const p = ports.find(q => {
+      let info;
+      try { info = q.getInfo(); } catch (_) { return false; }
+      return portInfo && info.usbVendorId === portInfo.usbVendorId &&
+             info.usbProductId === portInfo.usbProductId;
+    });
+    if (p && wantConnected) {
+      await openPort(p);
+      stopReconnect();
+    }
+  } catch (e) {
+    // Still enumerating, or not back yet: try again on the next tick.
+  } finally {
+    reconnectBusy = false;
+  }
+}
+
+btnConnect.addEventListener('click', () => {
+  if (connState === 'idle') connect(); else disconnect();
+});
+
+// ---------------------------------------------------------------------------
+// Browser support
+
+if (!window.isSecureContext) {
+  btnConnect.disabled = true;
+  showNotice('This page must be opened over HTTPS (or on localhost) to access USB devices.');
+} else if (!('serial' in navigator) && !('usb' in navigator)) {
+  btnConnect.disabled = true;
+  showNotice('This browser cannot access USB devices. Please open this page in Chrome or Edge on a PC, or Chrome on Android.');
+}
+
+// ---------------------------------------------------------------------------
+// Meter drawing (port of m5cores3/main/meter_view.cpp)
+
+const needleDeg = x => x * METER_SWEEP_DEG;
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+// Clockwise angle from "up" (degrees) to a canvas angle (radians).
+const screenRad = deg => (deg - 90) * DEG2RAD;
+
+function fillSector(a0, a1, rIn, rOut, color) {
+  if (a0 > a1) [a0, a1] = [a1, a0];
+  ctx.beginPath();
+  ctx.arc(CX, CY, rOut, screenRad(a0), screenRad(a1));
+  ctx.arc(CX, CY, rIn, screenRad(a1), screenRad(a0), true);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function drawText(text, x, y, align, baseline, size, color) {
+  ctx.font = `bold ${size}px ${FONT_MONO}`;
+  ctx.textAlign = align;
+  ctx.textBaseline = baseline;
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+function drawScale() {
+  const r1 = R_SCALE, r0 = R_SCALE - 4;
+  fillSector(-METER_SWEEP_DEG, METER_SWEEP_DEG, r0, r1, COL_SCALE);
+
+  ctx.strokeStyle = COL_TICK;
+  ctx.lineCap = 'butt';
+  for (let i = -4; i <= 4; i++) {
+    const a = screenRad(needleDeg(i / 4));
+    const len = (i % 2 === 0) ? 16 : 9;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    ctx.lineWidth = (i === 0) ? 3 : 2;
+    ctx.beginPath();
+    ctx.moveTo(CX + (r1 - len) * ca, CY + (r1 - len) * sa);
+    ctx.lineTo(CX + r1 * ca, CY + r1 * sa);
+    ctx.stroke();
+  }
+
+  const ly = H / 2 - 30;
+  drawText('-', 24, ly, 'center', 'middle', 28, COL_NEG);
+  drawText('+', W - 24, ly, 'center', 'middle', 28, COL_POS);
+  drawText('0', CX, CY - R_SCALE - 14, 'center', 'middle', 17, COL_SCALE);
+}
+
+function drawSector(needle) {
+  const deg = needleDeg(clamp(needle, -1, 1));
+  if (Math.abs(deg) < 0.25) return;
+  fillSector(Math.min(0, deg), Math.max(0, deg), 28, R_SCALE - 8, needle < 0 ? COL_NEG : COL_POS);
+}
+
+function drawNeedle(needle) {
+  const a = screenRad(needleDeg(clamp(needle, -1, 1)));
+  const ca = Math.cos(a), sa = Math.sin(a);
+  const len = R_SCALE - 2, halfW = 3;
+  ctx.fillStyle = COL_NEEDLE;
+  ctx.beginPath();
+  ctx.moveTo(CX + len * ca, CY + len * sa);
+  ctx.lineTo(CX - sa * halfW, CY + ca * halfW);
+  ctx.lineTo(CX + sa * halfW, CY - ca * halfW);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = COL_HUB;
+  ctx.beginPath();
+  ctx.arc(CX, CY, 12, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.fillStyle = COL_NEEDLE;
+  ctx.beginPath();
+  ctx.arc(CX, CY, 4, 0, 2 * Math.PI);
+  ctx.fill();
+}
+
+const fmt51 = v => v.toFixed(1).padStart(5, ' ');
+
+function drawReadout(st) {
+  const col = st.signal ? COL_TEXT : COL_DIM;
+  drawText(`N ${fmt51(st.n)}`, 6, H - 4, 'left', 'bottom', 17, col);
+  drawText(`P ${fmt51(st.p)}`, W - 6, H - 4, 'right', 'bottom', 17, col);
+
+  drawText('ELECTROSTATIC LEVEL', 6, 5, 'left', 'top', 17, COL_DIM);
+  if (st.signal) {
+    const v = st.bias * 100;
+    drawText((v >= 0 ? '+' : '') + v.toFixed(1), W - 6, 5, 'right', 'top', 17, COL_TEXT);
+  } else if (connState === 'connected') {
+    drawText('NO SIGNAL', W - 6, 5, 'right', 'top', 17, COL_ALERT);
+  } else {
+    drawText('OFFLINE', W - 6, 5, 'right', 'top', 17, COL_DIM);
+  }
+}
+
+// Scale of the 320x240 meter to CSS pixels; updated by fitCanvas.
+let viewScale = 1;
+
+function drawFrame() {
+  const now = performance.now();
+  const signal = hasSignal(now);
+  const bias = latest.sample.bias / BIAS_FULL;
+  const st = {
+    needle: signal ? bias : 0,
+    bias,
+    n: latest.sample.n / FIXED_ONE,
+    p: latest.sample.p / FIXED_ONE,
+    signal,
+  };
+
+  const k = viewScale * (window.devicePixelRatio || 1);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = COL_BG;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  if (st.signal) drawSector(st.needle);
+  drawScale();
+  drawNeedle(st.needle);
+  drawReadout(st);
+}
+
+// Fit the 4:3 meter into the free area, at the device's pixel density.
+function fitCanvas() {
+  const cs = getComputedStyle(area);
+  const aw = area.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const ah = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  viewScale = Math.max(0.1, Math.min(aw / W, ah / H));
+  const cssW = Math.floor(W * viewScale), cssH = Math.floor(H * viewScale);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.style.width = `${cssW}px`;
+  canvas.style.height = `${cssH}px`;
+  canvas.width = Math.max(1, Math.round(cssW * dpr));
+  canvas.height = Math.max(1, Math.round(cssH * dpr));
+  drawFrame();
+}
+
+new ResizeObserver(fitCanvas).observe(area);
+window.addEventListener('resize', fitCanvas);
+fitCanvas();
+
+function animate() {
+  drawFrame();
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+setConnState('idle');
+// setConnState re-enables the button; keep it off where it cannot work.
+if (!window.isSecureContext || (!('serial' in navigator) && !('usb' in navigator))) btnConnect.disabled = true;
+</script>
+</body>
+</html>
